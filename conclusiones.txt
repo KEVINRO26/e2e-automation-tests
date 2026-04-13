@@ -1,0 +1,108 @@
+================================================================
+  CONCLUSIONES Y HALLAZGOS
+  Ejercicio de Automatizacion E2E - SauceDemo
+================================================================
+
+1. RESUMEN DEL EJERCICIO
+----------------------------------------------------------------
+Se implemento una prueba funcional automatizada E2E (End-to-End)
+del flujo de compra completo en https://www.saucedemo.com/ usando
+el framework Serenity BDD con Cucumber y JUnit 4.
+
+El scenario automatizado cubre:
+  - Login con credenciales validas
+  - Agregar 2 productos al carrito
+  - Validar cantidad de productos en el carrito
+  - Completar el formulario de checkout
+  - Finalizar la compra
+  - Verificar el mensaje: "THANK YOU FOR YOUR ORDER"
+
+
+2. HALLAZGOS TECNICOS
+----------------------------------------------------------------
+a) Serenity BDD como framework de automatizacion:
+   - Serenity BDD ofrece una integracion nativa con Cucumber y
+     Selenium que simplifica la configuracion del WebDriver.
+   - La gestion automatica del ChromeDriver (via WebDriverManager
+     embebido en serenity-core 3.x) elimina la necesidad de
+     descargar y configurar manualmente el driver del navegador.
+   - Los reportes HTML de Serenity son detallados e incluyen
+     capturas de pantalla automaticas en cada accion, lo que
+     facilita el analisis de fallos.
+
+b) Patron Page Object:
+   - Se utilizo el patron Page Object para separar la logica de
+     interaccion con la UI de los step definitions de Cucumber.
+   - Esto mejora el mantenimiento: si la UI cambia, solo se
+     actualiza la clase PageObject correspondiente, sin tocar
+     los steps ni las features.
+
+c) Comportamiento de la pagina SauceDemo:
+   - Al agregar un producto al carrito, el boton "Add to cart"
+     cambia su selector (data-test cambia de 'add-to-cart-{id}'
+     a 'remove-{id}'). Esto se manej usando el selector
+     [data-test^='add-to-cart'] que solo apunta a botones no
+     seleccionados, garantizando que se agreguen dos productos
+     distintos sin referenciar IDs especificos.
+   - La pagina es determinista y estable para pruebas: no tiene
+     CAPTCHAs, timeouts agresivos, ni variaciones en el DOM
+     que compliquen la automatizacion.
+
+d) Idioma de los Steps:
+   - Los step definitions se escribieron en espanol para alinear
+     el lenguaje de negocio con el equipo de QA local, siguiendo
+     la filosofia BDD de que los scenarios sean legibles por
+     todos los stakeholders.
+
+
+3. DECISIONES DE DISENIO
+----------------------------------------------------------------
+- Se eligio Serenity BDD como framework principal (tal como indica
+  el ejercicio) por su soporte nativo a BDD, reporteria avanzada
+  y gestion automatica de WebDriver.
+
+- Se utilizo Java 11 en lugar de Java 8 porque Serenity BDD 3.x
+  requiere Java 11 como minimo para su ejecucion correcta.
+
+- Se eligio Chrome como navegador principal por ser el mas
+  compatible con las versiones actuales de Selenium y Serenity.
+
+- Los datos de prueba (usuario, contrasena, datos del formulario)
+  se parametrizaron directamente en el feature file para mantener
+  la trazabilidad desde el escenario de negocio.
+
+
+4. POSIBLES MEJORAS
+----------------------------------------------------------------
+- Agregar scenarios adicionales para casos negativos:
+    * Login con credenciales invalidas
+    * Login con usuario bloqueado (locked_out_user)
+    * Intentar hacer checkout con el carrito vacio
+
+- Implementar data-driven testing con Examples en el feature file
+  para probar distintas combinaciones de productos y datos de
+  formulario.
+
+- Integrar la ejecucion en un pipeline CI/CD (GitHub Actions,
+  Jenkins) para ejecutar las pruebas automaticamente en cada
+  merge a la rama principal.
+
+- Agregar ejecucion en modo headless para entornos de servidor
+  o CI/CD donde no hay interfaz grafica disponible.
+
+- Configurar ejecucion en paralelo usando maven-surefire-plugin
+  para reducir el tiempo total de ejecucion del suite de pruebas.
+
+
+5. CONCLUSION GENERAL
+----------------------------------------------------------------
+La automatizacion E2E con Serenity BDD + Cucumber demostro ser
+una solucion robusta y mantenible para la verificacion del flujo
+de compra en SauceDemo. La combinacion del patron BDD (Gherkin),
+Page Objects y los reportes automaticos de Serenity permite que
+tanto el equipo tecnico como el equipo de negocio puedan entender,
+mantener y analizar los resultados de las pruebas de forma eficiente.
+
+El flujo completo desde el login hasta la confirmacion "THANK YOU
+FOR YOUR ORDER" fue automatizado exitosamente, cubriendo todas las
+etapas criticas del proceso de compra.
